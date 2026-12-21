@@ -1,5 +1,26 @@
 const API_URL = "";
 
+async function carregarUltimoResultado() {
+    const box = document.getElementById('ultimo-resultado');
+    if (!box) return;
+    try {
+        const r = await fetch(`${API_URL}/ultimo-resultado`);
+        if (!r.ok) throw new Error(r.status);
+        const d = await r.json();
+        const bolas = d.dezenas.map(n => String(n).padStart(2, '0')).join(' - ');
+        let html = `<h3>Último resultado · concurso ${d.concurso}${d.data ? ' (' + d.data + ')' : ''}</h3>`;
+        html += `<p style="font-size:1.4em;font-weight:bold;letter-spacing:1px">${bolas}</p>`;
+        if (d.proximo_concurso) {
+            const est = d.valor_estimado_proximo ? ' · estimativa R$ ' + Number(d.valor_estimado_proximo).toLocaleString('pt-BR') : '';
+            html += `<p class="desc">Próximo: concurso ${d.proximo_concurso} em ${d.data_proximo_concurso || '?'}${est}</p>`;
+        }
+        box.innerHTML = html;
+    } catch (e) {
+        box.innerHTML = '<h3>Último resultado</h3><p class="desc">Indisponível agora.</p>';
+    }
+}
+document.addEventListener('DOMContentLoaded', carregarUltimoResultado);
+
 function openTab(tabName) {
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));

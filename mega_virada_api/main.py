@@ -113,6 +113,18 @@ def conferir_bolao(request: ConferirBolaoRequest):
 # --- Statistical Module Endpoints ---
 from stats_logic import get_stats, generate_smart_game
 
+from history_loader import fetch_latest
+
+@app.get("/ultimo-resultado")
+def ultimo_resultado():
+    """
+    Último concurso da Mega-Sena (dezenas, data, prêmios e próximo sorteio).
+    """
+    latest = fetch_latest()
+    if not latest:
+        raise HTTPException(status_code=503, detail="Resultado indisponível no momento")
+    return latest
+
 @app.get("/estatisticas")
 def get_statistics():
     """
